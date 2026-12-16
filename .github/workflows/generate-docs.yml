@@ -1,0 +1,39 @@
+name: Generate GoTrace documentation PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/GoTrace-Documentation.md"
+      - "scripts/generate_docs_pdf.py"
+      - ".github/workflows/generate-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF dependency
+        run: pip install reportlab
+      - name: Generate documentation PDF
+        run: python scripts/generate_docs_pdf.py
+      - name: Commit generated PDF
+        run: |
+          if git diff --quiet -- docs/GoTrace-Documentation.pdf; then
+            echo "PDF is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/GoTrace-Documentation.pdf
+          git commit -m "Add GoTrace documentation PDF"
+          git push
