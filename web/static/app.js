@@ -13,18 +13,25 @@ function setText(id, value) {
   document.getElementById(id).textContent = value;
 }
 
+document.querySelectorAll(".example").forEach((example) => {
+  example.addEventListener("click", () => {
+    input.value = example.dataset.target;
+    input.focus();
+  });
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const url = input.value.trim();
   if (!url) {
-    setStatus("Enter a URL or hostname first.", "error");
+    setStatus("Add a website address and we'll take a look.", "error");
     return;
   }
 
   button.disabled = true;
-  button.textContent = "Analyzing…";
+  button.textContent = "Taking a look…";
   results.classList.add("hidden");
-  setStatus("Resolving DNS and checking connectivity…");
+  setStatus("First finding the address, then checking whether we can connect…");
 
   try {
     const response = await fetch("/api/analyze", {
@@ -33,14 +40,14 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({ url })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Analysis failed.");
+    if (!response.ok) throw new Error(data.error || "We couldn't complete that check.");
 
     setText("dns-time", data.dns_ms ? data.dns_ms.toFixed(2) + " ms" : "N/A");
-    setText("dns-detail", data.ip_addresses.length + " public IP address(es)");
-    setText("tcp-time", data.tcp_connected ? data.tcp_ms.toFixed(2) + " ms" : "Failed");
-    setText("tcp-detail", data.tcp_connected ? "TCP connection established" : (data.tcp_error || "Connection failed"));
+    setText("dns-detail", data.ip_addresses.length + " IP address(es) found");
+    setText("tcp-time", data.tcp_connected ? data.tcp_ms.toFixed(2) + " ms" : "Didn't connect");
+    setText("tcp-detail", data.tcp_connected ? "Connection opened successfully" : (data.tcp_error || "Connection failed"));
     setText("http-time", data.http_status ? data.http_ms.toFixed(2) + " ms" : "N/A");
-    setText("http-detail", data.http_status ? "HTTP response received" : "HTTP check unavailable");
+    setText("http-detail", data.http_status ? "A response came back" : "No HTTP response");
     setText("target-value", data.target);
     setText("hostname-value", data.hostname);
     setText("protocol-value", data.scheme.toUpperCase() + " / " + data.port);
@@ -50,14 +57,14 @@ form.addEventListener("submit", async (event) => {
     setText("content-type-value", data.content_type || "Not provided");
     setText("result-time", new Date(data.analyzed_at).toLocaleString());
 
-    const note = data.tcp_error || (data.http_status ? "Analysis completed. Timings are measured from this machine and may vary with network conditions." : "DNS resolution completed, but a TCP connection could not be established.");
+    const note = data.tcp_error || (data.http_status ? "That's the snapshot from this machine at this moment. Network conditions can change, so another check may look a little different." : "We found the address, but couldn't open a TCP connection. The site may be unavailable or may be blocking this kind of request.");
     setText("analysis-note", note);
     results.classList.remove("hidden");
-    setStatus("Analysis completed.", "success");
+    setStatus("All done. Here's what the connection looked like.", "success");
   } catch (error) {
-    setStatus(error.message || "Unable to analyze this target.", "error");
+    setStatus(error.message || "Something got in the way of the analysis. Please try again.", "error");
   } finally {
     button.disabled = false;
-    button.innerHTML = 'Analyze <span aria-hidden="true">→</span>';
+    button.innerHTML = 'Take a look <span aria-hidden="true">→</span>';
   }
 });
