@@ -3,59 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="GoTrace is a lightweight network diagnostics tool powered by Go.">
-  <title>GoTrace — Network Analyzer</title>
+  <meta name="description" content="A straightforward way to see how your device connects to a website.">
+  <title>GoTrace — A closer look at your connection</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <main class="shell">
     <nav class="topbar">
-      <a class="brand" href="/" aria-label="GoTrace home"><span class="brand-mark">G</span> GoTrace<span class="brand-dot">.</span></a>
-      <span class="local-label"><span class="pulse"></span> LOCAL ANALYSIS</span>
+      <a class="brand" href="/" aria-label="GoTrace home"><span class="brand-mark">g</span><span>gotrace</span></a>
+      <span class="local-label"><span class="pulse"></span> Runs on your machine</span>
     </nav>
 
     <section class="hero">
-      <p class="eyebrow">NETWORK DIAGNOSTICS, SIMPLIFIED</p>
-      <h1>Understand your<br><span>connection path.</span></h1>
-      <p class="intro">Check DNS resolution, TCP connectivity and HTTP response timings for a public website.</p>
+      <p class="eyebrow">A SMALL TOOL FOR CURIOUS CONNECTIONS</p>
+      <h1>What's happening<br> <span>under the hood?</span></h1>
+      <p class="intro">Websites can feel instant, until they don't. GoTrace takes a quick look at the journey: finding the address, opening a connection, and waiting for a response.</p>
     </section>
 
     <section class="panel" aria-labelledby="analyze-title">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">TARGET</p>
-          <h2 id="analyze-title">Analyze a network</h2>
+          <p class="eyebrow">START WITH A WEBSITE</p>
+          <h2 id="analyze-title">Where should we take a look?</h2>
         </div>
-        <span class="go-chip">POWERED BY GO</span>
+        <span class="go-chip">MADE WITH GO</span>
       </div>
       <form id="analyze-form">
-        <label for="url-input">Website URL or hostname</label>
+        <label for="url-input">Paste a URL or just type a domain</label>
         <div class="input-row">
-          <span class="input-prefix">↗</span>
-          <input id="url-input" name="url" type="text" placeholder="https://example.com" autocomplete="url" spellcheck="false" required>
-          <button id="analyze-button" type="submit">Analyze <span aria-hidden="true">→</span></button>
+          <span class="input-prefix" aria-hidden="true">↗</span>
+          <input id="url-input" name="url" type="text" placeholder="e.g. https://example.com" autocomplete="url" spellcheck="false" required>
+          <button id="analyze-button" type="submit">Take a look <span aria-hidden="true">→</span></button>
         </div>
-        <p class="hint">Try a public website you are authorized to test. Hostnames without a scheme default to HTTPS.</p>
+        <div class="try-row"><span>Need a starting point?</span><button class="example" type="button" data-target="example.com">example.com</button><button class="example" type="button" data-target="iana.org">iana.org</button></div>
+        <p class="hint">Use websites you own or are allowed to check. If you leave out the protocol, we'll try HTTPS.</p>
       </form>
-      <p id="status" class="status" role="status" aria-live="polite">Ready when you are.</p>
+      <p id="status" class="status" role="status" aria-live="polite">No rush. Enter a website whenever you're ready.</p>
     </section>
 
     <section id="results" class="results hidden" aria-live="polite">
       <div class="results-heading">
-        <div><p class="eyebrow">ANALYSIS REPORT</p><h2>Connection overview</h2></div>
+        <div><p class="eyebrow">HERE'S WHAT WE FOUND</p><h2>Your connection, at a glance</h2></div>
         <span id="result-time" class="timestamp"></span>
       </div>
       <div class="result-grid">
-        <article class="metric"><span class="metric-label">DNS lookup</span><strong id="dns-time">—</strong><span id="dns-detail" class="metric-detail">Resolution time</span></article>
-        <article class="metric"><span class="metric-label">TCP connect</span><strong id="tcp-time">—</strong><span id="tcp-detail" class="metric-detail">Connection time</span></article>
-        <article class="metric"><span class="metric-label">HTTP request</span><strong id="http-time">—</strong><span id="http-detail" class="metric-detail">Response time</span></article>
+        <article class="metric"><span class="metric-label">01 · Finding the address</span><strong id="dns-time">—</strong><span id="dns-detail" class="metric-detail">DNS lookup</span></article>
+        <article class="metric"><span class="metric-label">02 · Opening the door</span><strong id="tcp-time">—</strong><span id="tcp-detail" class="metric-detail">TCP connection</span></article>
+        <article class="metric"><span class="metric-label">03 · Waiting for a reply</span><strong id="http-time">—</strong><span id="http-detail" class="metric-detail">HTTP response</span></article>
       </div>
       <article class="details-card">
-        <div class="detail-row"><span>Target</span><strong id="target-value">—</strong></div>
+        <div class="details-heading"><h3>The useful details</h3><span>Connection notes</span></div>
+        <div class="detail-row"><span>What you entered</span><strong id="target-value">—</strong></div>
         <div class="detail-row"><span>Hostname</span><strong id="hostname-value">—</strong></div>
         <div class="detail-row"><span>Protocol / port</span><strong id="protocol-value">—</strong></div>
-        <div class="detail-row"><span>Resolved IP addresses</span><strong id="ip-value" class="ip-list">—</strong></div>
+        <div class="detail-row"><span>IP addresses found</span><strong id="ip-value" class="ip-list">—</strong></div>
         <div class="detail-row"><span>HTTP status</span><strong id="http-status">—</strong></div>
         <div class="detail-row"><span>Server</span><strong id="server-value">Not provided</strong></div>
         <div class="detail-row"><span>Content type</span><strong id="content-type-value">Not provided</strong></div>
@@ -63,7 +65,7 @@
       <p id="analysis-note" class="analysis-note"></p>
     </section>
 
-    <footer><span>GoTrace</span><span>Built with Go · Standard library only</span></footer>
+    <footer><span>GoTrace <i>·</i> Made to make the network a little less mysterious.</span><span>Go under the hood.</span></footer>
   </main>
 </body>
 </html>
