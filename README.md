@@ -2,6 +2,12 @@
 
 GoTrace is a browser-based network diagnostics tool with a Go backend. Enter a public website URL or hostname to inspect DNS resolution, TCP connectivity and HTTP response timing.
 
+## Architecture
+
+The diagram below shows how a request moves from the browser UI through the local Go API and network analysis stages.
+
+![GoTrace architecture diagram](docs/images/gotrace-architecture.webp)
+
 ## Features
 
 - Accepts a URL or hostname (hostnames default to HTTPS).
@@ -60,7 +66,8 @@ GoTrace/
 ├── cmd/server/          # Application entry point
 ├── internal/analyzer/   # URL, DNS, TCP and HTTP analysis
 ├── internal/handlers/   # JSON API handler
-└── web/static/          # Browser interface
+├── web/static/          # Browser interface
+└── docs/images/         # Project diagrams and visuals
 ```
 
 ## License
