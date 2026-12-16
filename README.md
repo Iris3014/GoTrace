@@ -2,12 +2,6 @@
 
 GoTrace is a browser-based network diagnostics tool with a Go backend. Enter a public website URL or hostname to inspect DNS resolution, TCP connectivity and HTTP response timing.
 
-## Architecture
-
-The diagram below shows how a request moves from the browser UI through the local Go API and network analysis stages.
-
-![GoTrace architecture diagram](docs/images/gotrace-architecture.webp)
-
 ## Features
 
 - Accepts a URL or hostname (hostnames default to HTTPS).
@@ -35,8 +29,6 @@ go run ./cmd/server
 
 Open **http://127.0.0.1:8080** in your browser.
 
-Stop the server with `Ctrl+C`.
-
 ## API
 
 Send a POST request to `/api/analyze`:
@@ -47,28 +39,19 @@ curl -X POST http://127.0.0.1:8080/api/analyze \
   -d '{"url":"https://example.com"}'
 ```
 
-The response includes the normalized target, hostname, scheme, port, resolved IP addresses, DNS time, TCP connection result and HTTP response details.
-
 ## Safety and limitations
 
 - The server binds to `127.0.0.1`, so it is intended for local use.
 - Only HTTP and HTTPS are supported, on their standard ports (80 and 443).
 - Private, loopback, link-local, multicast and selected special-purpose IP ranges are rejected.
-- HTTP connections are pinned to an IP address resolved and checked by GoTrace; redirects are not followed.
-- Each analysis has timeouts. Use this tool only with public websites you are authorized to inspect.
-- HTTP timing is based on a HEAD request. Some servers may not support HEAD or may return a different response to GET.
-- Results reflect the network path from the machine running GoTrace; they are not a measurement from the target server's network.
+- HTTP timing is based on a HEAD request, not a full webpage download.
+- Results reflect the network path from the machine running GoTrace.
 
-## Project structure
+## Documentation
 
-```text
-GoTrace/
-├── cmd/server/          # Application entry point
-├── internal/analyzer/   # URL, DNS, TCP and HTTP analysis
-├── internal/handlers/   # JSON API handler
-├── web/static/          # Browser interface
-└── docs/images/         # Project diagrams and visuals
-```
+See **[GoTrace Project Documentation (PDF)](docs/GoTrace-Documentation.pdf)** for the architecture diagram, request flow, explanation of the measurements, setup instructions and limitations.
+
+The editable source is [docs/GoTrace-Documentation.md](docs/GoTrace-Documentation.md).
 
 ## License
 
